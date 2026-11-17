@@ -1,4 +1,4 @@
-/* Owner: Wendy */
+/* Owner: Gio */
 
 #ifndef BLAST_GARBLER_H
 #define BLAST_GARBLER_H

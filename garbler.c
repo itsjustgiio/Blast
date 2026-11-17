@@ -1,4 +1,4 @@
-/* Owner: Wendy */
+/* Owner: Gio */
 
 #include "garbler.h"
 
