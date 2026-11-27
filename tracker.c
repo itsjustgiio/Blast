@@ -58,7 +58,7 @@ size_t tracker_make_rec_miss(const tracker_t *t, rec_miss_t *msg)
     uint16_t n = 0;
     uint16_t i = 0;
 
-    while (i < t->num_recs) {
+    while (i < t->num_recs && n < MAX_MISS_RANGES) {
         if (t->got[i]) {
             i++;
             continue;

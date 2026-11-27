@@ -14,8 +14,12 @@
 #define MAX_RECS_PER_PKT 16
 #define MAX_REC_SIZE     1024
 #define MAX_FILENAME     256
-#define MAX_M            1024
-#define MAX_MISS_RANGES  (MAX_M / 2)   /* worst case is every other record missing */
+#define MIN_M             200
+#define MAX_M           10000
+#define DEFAULT_M        1024
+#define DEFAULT_REC_SIZE  512
+#define MAX_UDP_PAYLOAD  1472
+#define MAX_MISS_RANGES   366
 
 #define BLAST_SENDER_TIMEOUT_SEC   2
 #define BLAST_RECEIVER_LINGER_SEC 10
@@ -30,7 +34,7 @@ enum msg_type {
 
 /*
  * FILE_HDR starts a transfer. Accept record sizes 256, 512, or 1024 and
- * blast limits from 1 through MAX_M. Send the fixed fields followed by
+ * blast limits from MIN_M through MAX_M. Send the fixed fields followed by
  * the filename through its terminating NUL, up to MAX_FILENAME bytes.
  * FILE_HDR_ACK acknowledges a valid header. ACK a repeat of the same
  * header from the active sender without restarting the transfer.
@@ -84,6 +88,8 @@ typedef struct __attribute__((packed)) {
  * come back, resend those records and ask again. Advance on zero ranges.
  * The receiver answers repeat queries for completed blasts with zero
  * ranges and keeps answering the final blast for the linger period.
+ * A repeated final query resets that period. For a nonempty missing
+ * list, report at most the first MAX_MISS_RANGES ranges per query.
  * For an empty file, use the same linger period to answer repeat headers.
  */
 typedef struct __attribute__((packed)) {
@@ -100,5 +106,7 @@ typedef struct __attribute__((packed)) {
 } rec_miss_t;
 
 #define REC_MISS_PREFIX_SIZE offsetof(rec_miss_t, ranges)
+
+_Static_assert(sizeof(rec_miss_t) <= MAX_UDP_PAYLOAD, "REC_MISS exceeds UDP payload limit");
 
 #endif

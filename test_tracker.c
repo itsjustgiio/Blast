@@ -1,6 +1,6 @@
 /*
  * quick test for tracker.c
- * gcc -Wall -o test_tracker test_tracker.c tracker.c && ./test_tracker
+ * Run with make test.
  */
 
 #include <stdio.h>
@@ -44,6 +44,29 @@ int main(void)
     assert(tracker_done(&t));
     tracker_make_rec_miss(&t, &miss);
     assert(ntohs(miss.num_ranges) == 0);
+
+    /* The largest blast can need several REC_MISS replies. */
+    assert(recs_in_blast(10001 * 256, 256, MAX_M, 0) == MAX_M);
+    assert(recs_in_blast(10001 * 256, 256, MAX_M, 1) == 1);
+    tracker_start(&t, 4, MAX_M);
+    for (uint16_t record = 0; record < MAX_M; record += 2)
+        assert(tracker_mark(&t, record) == 1);
+    assert(tracker_mark(&t, MAX_M) == 0);
+    assert(!tracker_done(&t));
+    len = tracker_make_rec_miss(&t, &miss);
+    assert(len == 1471);
+    assert(ntohs(miss.num_ranges) == MAX_MISS_RANGES);
+    assert(ntohs(miss.ranges[0].start) == 1 && ntohs(miss.ranges[0].end) == 1);
+    assert(ntohs(miss.ranges[MAX_MISS_RANGES - 1].start) == 731);
+    assert(ntohs(miss.ranges[MAX_MISS_RANGES - 1].end) == 731);
+    for (uint16_t record = 1; record <= 731; record += 2)
+        assert(tracker_mark(&t, record) == 1);
+    tracker_make_rec_miss(&t, &miss);
+    assert(ntohs(miss.ranges[0].start) == 733);
+    for (uint16_t record = 733; record < MAX_M; record += 2)
+        assert(tracker_mark(&t, record) == 1);
+    assert(tracker_done(&t));
+    assert(tracker_make_rec_miss(&t, &miss) == REC_MISS_PREFIX_SIZE);
 
     printf("all tracker tests passed\n");
     return 0;
