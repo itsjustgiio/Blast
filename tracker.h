@@ -24,6 +24,9 @@ uint16_t recs_in_blast(uint32_t file_size, uint16_t rec_size, uint16_t m, uint32
 void   tracker_start(tracker_t *t, uint32_t blast_num, uint16_t num_recs);
 int    tracker_mark(tracker_t *t, uint16_t rec_num);  /* 1 = new, 0 = dupe or bad */
 int    tracker_done(const tracker_t *t);
-size_t tracker_make_rec_miss(const tracker_t *t, rec_miss_t *msg);  /* returns bytes to send */
+/* Write up to MAX_MISS_RANGES missing ranges in network byte order.
+ * Return the payload size, including the prefix for an empty reply.
+ */
+size_t tracker_make_rec_miss(const tracker_t *t, rec_miss_t *msg);
 
 #endif
