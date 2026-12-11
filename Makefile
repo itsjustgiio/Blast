@@ -2,18 +2,25 @@
 
 CFLAGS ?= -std=c11 -Wall -Wextra
 
-.PHONY: all clean
+.PHONY: all test clean
 
 all: sender receiver
 
 sender: sender.o garbler.o
 	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
-receiver: receiver.o garbler.o
+receiver: receiver.o garbler.o tracker.o
 	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
-sender.o receiver.o: protocol.h
+test_tracker: test_tracker.o tracker.o
+	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+
+test: test_tracker
+	./test_tracker
+
+sender.o receiver.o tracker.o test_tracker.o: protocol.h
+tracker.o test_tracker.o: tracker.h
 garbler.o: garbler.h
 
 clean:
-	$(RM) sender receiver sender.o receiver.o garbler.o
+	$(RM) sender receiver test_tracker sender.o receiver.o garbler.o tracker.o test_tracker.o
